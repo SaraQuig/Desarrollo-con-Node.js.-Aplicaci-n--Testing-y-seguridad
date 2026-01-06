@@ -1,86 +1,77 @@
 //Aqui se maneja toda la logica de productos
-const faker = require('faker'); //definiendo una variable para usar la libreria faker que nos dara datos falsos
-
-const boom = require('@hapi/boom'); //libreria para manejar errores de una manera mas elegante
-
+const  sequelize  = require('../libs/sequelize');
+const { models } = require('../libs/sequelize');
 //try catch: es una estructura de control que nos permite manejar errores en nuestro codigo de manera mas elegante
 //se ejecuta todo lo de try si no hay errores, si hay errores se ejecuta el catch
 
 //funcion para obtener todos los productos
-const getAllProducts = async (req, res) => {
+const getAllProducts = async () => {
   try {
-    const price = allPrice()
-    const products = [];
-    const { size } = req.query;
-    const limit = size || 10;
-    for (let index = 0; index < limit; index++) {
-      products.push({
-        name: faker.commerce.productName(),
-        price: parseInt(faker.commerce.price(), 10),
-        image: faker.image.imageUrl(),
-      });
+    // const query = 'SELECT * FROM tasks'; //query para obtener todos los productos
+    const data = await models.Product.findAll({
+      include: ['category'] //incluyendo la relacion con la categoria
+    }); //ejecutando el query
+    return{
+      data
     }
-    return products;
   } catch (error) {
     console.log(error);
   }
 };
 
 //funcion para crear un nuevo producto
-const createNewProduct = async (req, res) => {
+const createNewProduct = async (body) => {
   try {
-    const body = req.body; //body tiene el cuerpo de toda la informacion
-    console.log(body);
-    res.json({
-      ok: true,
-      data: body,
-    });
+    const newProducto = await models.Product.create(body);
+    return newProducto;
   } catch (error) {
     console.log(error);
   }
 };
 
 //funcion para actualizar un producto
-const updateProduct = async (req, res) => {
+const updateProduct = async (id, body) => {
   try {
-    const { id } = req.params;
-    // if (id != 1) {
-    //   throw boom.notFound('Producto no encontrado');
-    // }
-    const body = req.body;
-    res.json({
-      message: 'sucess',
-      product: body,
-      id,
-    });
+    const producto = await models.Product.findByPk(id);
+    if (!producto) {
+      return {
+        error: 'Product not found',
+      }
+    }
+    const response = await producto.update(body);
+    return response;
   } catch (error) {
     console.log(error);
   }
 };
 
 //funcion para eliminar un producto
-const deleteProduct = async (req, res) => {
+const deleteProduct = async (id) => {
   try {
-    const { id } = req.params;
-    res.json({
-      message: 'deleted',
-      id,
-    });
+    const producto = await models.Product.findByPk(id);
+    if (!producto) {
+      return {
+        error: 'Product not found',
+      }
+    }
+    await producto.destroy();
+    return { message: 'Product deleted successfully' };
   } catch (error) {
     console.log(error);
   }
 };
 
+
 //funcion para obtener un producto por id
-const obtenerProductoPorId = async (req, res) => {
+const obtenerProductoPorId = async (id) => {
   try {
-    console.log(req.params); //params: son los parametros que va a recibir la url
-    const { id } = req.params;
-    res.json([
-      { id: id, name: 'Producto A', price: 100, category: 'Tecnologia' },
-      { id: id, name: 'Producto B', price: 200, category: 'Electronica' },
-      { id: id, name: 'Producto C', price: 300, category: 'Belleza' },
-    ]);
+    const producto = await models.Product.findByPk(id);
+    if (!producto) {
+      return {
+        message: 'Product not found',
+      }
+    }
+    return producto;
   } catch (error) {
     console.log(error);
   }

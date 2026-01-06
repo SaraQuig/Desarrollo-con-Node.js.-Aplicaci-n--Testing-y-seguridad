@@ -3,7 +3,7 @@ const {errorLogs, handlerError} = require ('./middleware/error.handler')
 const apiRouter = require ('./server');
 const app = express();
 const cors = require('cors');
-const port = process.env.PORT // 3000;
+const port = process.env.PORT || 3000;
 
 app.use(cors()) //habilitar cors
 app.use(express.json()); //middleware para que el servidor entienda json

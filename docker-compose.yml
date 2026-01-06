@@ -1,0 +1,44 @@
+# version: '3.3'
+services:
+  postgres:
+    image: postgres:13
+    environment:
+      - POSTGRES_DB=proyecto1
+      - POSTGRES_USER=sara
+      - POSTGRES_PASSWORD=admin12345
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+
+#Esta configuración es para pgAdmin
+  pgadmin:
+    image: dpage/pgadmin4
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@gmail.com
+      - PGADMIN_DEFAULT_PASSWORD=root
+    ports:
+      - "8080:80"
+
+  #Configuración para MySQL (para cambiar a otro motor de base de datos)
+  mysql:
+    image: mysql:5
+    environment:
+      - MYSQL_DATABASE=proyecto1
+      - MYSQL_ROOT_PASSWORD=admin12345
+      - MYSQL_PORT=3306
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./mysql_data:/var/lib/mysql
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    environment:
+      - MYSQL_ROOT_PASSWORD=admin12345
+      - PMA_HOST=mysql
+      # - PMA_PORT=3306
+    ports:
+      - "8081:80"
+    # depends_on:
+    #   - mysql
