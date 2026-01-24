@@ -19,7 +19,7 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-//metodo post - crear un nuevo producto
+//metodo post - para crear un nuevo producto
 router.post('/', validatorHendler(schemaProductCreate, 'body'), //aqui es body porque desde ahi saca la información
   async (req, res, next) => {
   try {
